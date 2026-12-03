@@ -21,7 +21,14 @@ export function getRoomConnection(roomId: string): RoomConnection {
   if (existing) return existing;
 
   const doc = new Y.Doc();
-  const url = process.env.NEXT_PUBLIC_SYNC_SERVER_URL ?? "ws://localhost:1234";
+  // In production (OVH etc.) the sync server shares the app's own port and
+  // is reached at the same origin under /ws; locally it's the standalone
+  // server from `npm run sync-server` on ws://localhost:1234.
+  const defaultUrl =
+    typeof window !== "undefined" && process.env.NODE_ENV === "production"
+      ? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws`
+      : "ws://localhost:1234";
+  const url = process.env.NEXT_PUBLIC_SYNC_SERVER_URL ?? defaultUrl;
   const provider = new WebsocketProvider(url, roomId, doc, { connect: true });
 
   const connection: RoomConnection = { doc, provider };
