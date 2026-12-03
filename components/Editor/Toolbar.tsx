@@ -4,13 +4,33 @@ import { Editor, type ChainedCommands } from "@tiptap/react";
 import { useCallback, useEffect, useRef } from "react";
 
 const FONT_FAMILIES = [
+  // System fonts (render everywhere, no network needed)
   "Arial",
-  "Georgia",
   "Times New Roman",
   "Courier New",
+  "Georgia",
   "Verdana",
   "Trebuchet MS",
+  "Tahoma",
+  "Impact",
   "Comic Sans MS",
+  // Google Fonts (loaded in app/layout.tsx; need network to show their real
+  // typeface, but still work as a font name if offline)
+  "Roboto",
+  "Open Sans",
+  "Lato",
+  "Montserrat",
+  "Merriweather",
+  "Playfair Display",
+  "Poppins",
+  "Oswald",
+  "Raleway",
+  "Nunito",
+  "Lora",
+  "PT Sans",
+  "Source Sans 3",
+  "Caveat",
+  "Pacifico",
 ];
 
 const FONT_SIZES = ["8pt", "9pt", "10pt", "11pt", "12pt", "14pt", "18pt", "24pt", "36pt"];

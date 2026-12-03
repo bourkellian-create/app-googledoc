@@ -23,6 +23,7 @@ import { WebsocketProvider } from "y-websocket";
 
 import { FontSize } from "./extensions/FontSize";
 import { Toolbar } from "./Toolbar";
+import { TableMenu } from "./TableMenu";
 
 const CURSOR_COLORS = ["#1a73e8", "#e8710a", "#188038", "#d93025", "#9334e6"];
 
@@ -84,6 +85,7 @@ export function DocWaveEditor({ doc, provider, userName, onEditorReady }: DocWav
   return (
     <div className="flex h-full flex-col">
       <Toolbar editor={editor} />
+      {editor && <TableMenu editor={editor} />}
       <div className="flex-1 overflow-y-auto bg-docgray py-8">
         <div className="docwave-page mx-auto w-[850px] min-h-[1100px] max-w-[95vw] rounded bg-white p-[72px] shadow-doc">
           <EditorContent editor={editor} />
