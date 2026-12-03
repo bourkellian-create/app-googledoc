@@ -1,0 +1,11 @@
+{
+  "name": "DocWave",
+  "short_name": "DocWave",
+  "description": "Traitement de texte avancé avec encre Apple Pencil, reconnaissance de formes et synchronisation cloud en temps réel",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f9fbfd",
+  "theme_color": "#1a73e8",
+  "icons": []
+}
