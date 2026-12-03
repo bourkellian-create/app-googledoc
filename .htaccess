@@ -1,0 +1,10 @@
+# OVH's Git deploy pulls this whole repo into the site's root folder
+# ("docwave"), and changing that root folder requires detaching Git first
+# (which would break auto-redeploy on push). Instead, this rewrites every
+# request to the static export in out/, so the exported site is served
+# transparently without moving the Git-managed root.
+DirectoryIndex index.html
+
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/out/
+RewriteRule ^(.*)$ /out/$1 [L]
