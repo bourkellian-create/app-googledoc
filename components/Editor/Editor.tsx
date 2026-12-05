@@ -29,7 +29,7 @@ const CURSOR_COLORS = ["#1a73e8", "#e8710a", "#188038", "#d93025", "#9334e6"];
 
 export interface DocWaveEditorProps {
   doc: Y.Doc;
-  provider: WebsocketProvider;
+  provider: WebsocketProvider | null;
   userName: string;
   onEditorReady?: (editor: Editor | null) => void;
 }
@@ -56,13 +56,20 @@ export function DocWaveEditor({ doc, provider, userName, onEditorReady }: DocWav
       TableCell,
       CharacterCount,
       Collaboration.configure({ document: doc }),
-      CollaborationCursor.configure({
-        provider,
-        user: {
-          name: userName,
-          color: CURSOR_COLORS[Math.floor(Math.random() * CURSOR_COLORS.length)],
-        },
-      }),
+      // Cursor awareness needs a live provider to broadcast through; with
+      // none (this deployment has no sync server, see lib/yjs/provider.ts)
+      // the doc itself still works, just without seeing other people's cursors.
+      ...(provider
+        ? [
+            CollaborationCursor.configure({
+              provider,
+              user: {
+                name: userName,
+                color: CURSOR_COLORS[Math.floor(Math.random() * CURSOR_COLORS.length)],
+              },
+            }),
+          ]
+        : []),
     ],
     editorProps: {
       attributes: {

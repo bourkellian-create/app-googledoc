@@ -23,7 +23,7 @@ export default function Home() {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [inkMode, setInkMode] = useState(false);
-  const [status, setStatus] = useState<"connecting" | "connected" | "disconnected">("connecting");
+  const [status, setStatus] = useState<"connecting" | "connected" | "disconnected" | "disabled">("connecting");
   const [editor, setEditor] = useState<Editor | null>(null);
 
   useEffect(() => {
@@ -35,9 +35,14 @@ export default function Home() {
 
   useEffect(() => {
     if (!connection) return;
+    if (!connection.provider) {
+      setStatus("disabled");
+      return;
+    }
+    const provider = connection.provider;
     const onStatus = (e: { status: "connecting" | "connected" | "disconnected" }) => setStatus(e.status);
-    connection.provider.on("status", onStatus);
-    return () => connection.provider.off("status", onStatus);
+    provider.on("status", onStatus);
+    return () => provider.off("status", onStatus);
   }, [connection]);
 
   if (!roomId || !userName || !connection) {
@@ -55,12 +60,29 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-3">
           <span
+            title={
+              status === "disabled"
+                ? "Pas de serveur de synchronisation sur cet hébergement : vos modifications restent dans ce navigateur."
+                : undefined
+            }
             className={`flex items-center gap-1 text-xs ${
-              status === "connected" ? "text-green-600" : status === "connecting" ? "text-amber-600" : "text-red-600"
+              status === "connected"
+                ? "text-green-600"
+                : status === "connecting"
+                  ? "text-amber-600"
+                  : status === "disabled"
+                    ? "text-gray-400"
+                    : "text-red-600"
             }`}
           >
             <span className="h-2 w-2 rounded-full bg-current" />
-            {status === "connected" ? "Synchronisé" : status === "connecting" ? "Connexion…" : "Hors ligne"}
+            {status === "connected"
+              ? "Synchronisé"
+              : status === "connecting"
+                ? "Connexion…"
+                : status === "disabled"
+                  ? "Édition locale"
+                  : "Hors ligne"}
           </span>
           <button
             className={`rounded px-3 py-1.5 text-sm font-medium ${

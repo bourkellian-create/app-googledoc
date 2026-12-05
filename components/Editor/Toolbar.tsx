@@ -133,6 +133,30 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
     editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   }, [editor]);
 
+  const downloadDocument = useCallback(() => {
+    if (!editor) return;
+    // A standalone .html file: it keeps full formatting (fonts, colors,
+    // tables, images) and opens directly in a browser, Word or Google Docs
+    // via "Fichier > Ouvrir", unlike a plain .txt export.
+    const html = `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Document DocWave</title>
+<style>
+body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #202124; max-width: 850px; margin: 40px auto; padding: 0 24px; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #c7c7c7; padding: 4pt 8pt; }
+th { background: #f1f3f4; }
+img { max-width: 100%; }
+</style></head><body>${editor.getHTML()}</body></html>`;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+    a.href = url;
+    a.download = `DocWave-${stamp}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [editor]);
+
   if (!editor) return null;
 
   return (
@@ -239,6 +263,12 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
       />
       <ToolbarButton title="Tableau" onClick={insertTable}>
         ▦
+      </ToolbarButton>
+
+      <div className="mx-1 h-6 w-px bg-gray-200" />
+
+      <ToolbarButton title="Télécharger le document (.html)" onClick={downloadDocument}>
+        ⬇
       </ToolbarButton>
 
       <div className="mx-1 h-6 w-px bg-gray-200" />
